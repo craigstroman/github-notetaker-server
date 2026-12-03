@@ -2,14 +2,20 @@ import 'reflect-metadata';
 import { createConnection } from 'typeorm';
 import path from 'path';
 import cors from 'cors';
+import passport from 'passport';
 import express from 'express';
+import session from 'express-session';
 import dotenv from 'dotenv';
 import routes from './routes/index';
+import { User } from './entities/user';
+import { Notes } from './entities/notes';
+import { auth } from './config/auth';
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const port = process.env.PORT;
 const nodeEnv = process.env.NODE_ENV;
+const secret = process.env.SESSION_SECRET || 'secret';
 
 const javascript = nodeEnv === 'development' ? '/static/js/bundle.js' : '/static/js/main.min.js';
 
@@ -31,23 +37,41 @@ const main = async () => {
     logging: true,
     synchronize: true,
     migrations: [path.join(__dirname, './migrations/*')],
-    entities: [],
+    entities: [User, Notes],
   });
 
   await conn.runMigrations();
 
   app.use(
     cors({
-      origin: nodeEnv === 'production' ? ['https://lireddit.craigstroman.com'] : [`http://localhost:${port}`],
+      origin:
+        nodeEnv === 'production' ? ['https://github-notetaker.craigstroman.com'] : [`http://localhost:8080`],
       credentials: true,
       methods: ['GET', 'POST', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
 
+  app.use(
+    session({
+      name: 'uid',
+      cookie: {
+        maxAge: 1000 * 60 * 60 * 24 * 365 * 10,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: false,
+      },
+      saveUninitialized: true,
+      secret: secret,
+      resave: false,
+    }),
+  );
+
   app.use(routes);
 
   app.use('/static', express.static('public'));
+
+  auth(passport);
 
   app.set('views', path.join(__dirname, './views'));
   app.set('view engine', 'pug');
