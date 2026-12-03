@@ -1,9 +1,7 @@
-import passport from 'passport';
+import { PassportStatic } from 'passport';
 import { google } from './google/google';
-import { facebook } from './facebook/facebook';
-import { github } from './github/github';
 
-export const auth = () => {
+export const auth = (passport: PassportStatic) => {
   passport.serializeUser(function (Users: User, done) {
     done(null, Users);
   });
@@ -12,10 +10,7 @@ export const auth = () => {
     done(null, Users);
   });
 
-  // Register Google OAuth strategy
   google();
-  facebook();
-  github();
 
   console.log('Registered strategies:', Object.keys((passport as any)._strategies));
 };
