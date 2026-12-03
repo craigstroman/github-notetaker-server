@@ -1,37 +1,30 @@
 import { getConnection } from 'typeorm';
 import { User } from '../entities/user';
 
-// TODO: Continue working on creating front end application. Right now I am using the server and the front end for this application. Switch to just using the server and front end
-// Like in simple login application and how I have protected routes in my Facebook app. Work on interface for Facebook login I need to do a console.log of the Facebook login.
-
 interface iGoogleProfile {
   id: string;
   displayName: string;
-  name: {
+  name?: {
     familyName: string;
     givenName: string;
   };
-  emails: [
-    {
-      value: string;
-      verified: boolean;
-    },
-  ];
-  photos: [
-    {
-      value: string;
-    },
-  ];
+  emails?: {
+    value: string;
+    verified?: boolean;
+  }[];
+  photos?: {
+    value: string;
+  }[];
   provider: string;
   _raw: string;
   _json: {
     sub: string;
-    name: string;
-    given_name: string;
-    family_name: string;
-    picture: string;
-    email: string;
-    email_verified: boolean;
+    name?: string;
+    given_name?: string;
+    family_name?: string;
+    picture?: string;
+    email?: string;
+    email_verified?: boolean;
   };
 }
 
@@ -47,12 +40,25 @@ export const findOrCreateGoogleUser = async (id: string, profile: iGoogleProfile
       return user;
     } else {
       try {
+        let name: string = '';
+
+        if (profile.name?.givenName) {
+          name = profile.name.givenName;
+        } else if (profile._json?.given_name) {
+          name = profile._json.given_name;
+        }
+
+        if (profile.name?.familyName) {
+          name += ` ${profile.name.familyName}`;
+        } else if (profile._json?.family_name) {
+          name += ` ${profile._json.family_name}`;
+        }
         const result = await getConnection()
           .createQueryBuilder()
           .insert()
           .into(User)
           .values({
-            name: `${profile.name?.givenName} || ${profile._json.given_name} ${profile.name?.familyName} || ${profile._json.family_name}`,
+            name,
             email: profile.emails?.[0]?.value?.toLowerCase() || '',
             provider: 'Google OAuth',
             oauth_id: profile.id,
