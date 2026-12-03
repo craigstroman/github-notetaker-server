@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 
-export const main = (req: Request, res: Response) => {
+/*export const main = (req: Request, res: Response) => {
   res.render('index', {
     title: req.app.locals.title,
     content: req.app.locals.description,
@@ -83,4 +83,4 @@ export const sessionStatus = (req: Request, res: Response) => {
   res.send({
     user: req.user,
   });
-};
+};*/
