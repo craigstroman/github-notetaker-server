@@ -12,17 +12,15 @@ export const google = async () => {
       {
         clientID: process.env.GOOGLE_CLIENT_ID || '',
         clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-        callbackURL: 'http://localhost:9001/auth/google/callback',
+        callbackURL: 'http://localhost:42222/auth/google/callback',
       },
       async function (accessToken, refreshToken, profile: Profile, cb) {
         try {
           const user = await findOrCreateGoogleUser(profile.id, profile);
 
-          console.log('user: ', user);
+          console.log('Database operation completed');
 
-          /*f (req.session) {
-            req.session.userId = profile.id;
-          }*/
+          console.log('user: ', user);
 
           return cb(null, user);
         } catch (error) {
