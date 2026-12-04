@@ -1,12 +1,12 @@
 import path from 'path';
 import dotenv from 'dotenv';
+import passport from 'passport';
 import { Strategy as FacebookStrategy, Profile } from 'passport-facebook';
+import { findOrCreateFacebookUser } from '../database';
 
-const __dirname = path.resolve();
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
-dotenv.config({ path: path.resolve(__dirname, '.env') });
-
-export const facebook = function (Users, passport) {
+export const facebook = function () {
   passport.use(
     new FacebookStrategy(
       {
@@ -18,28 +18,13 @@ export const facebook = function (Users, passport) {
       function (token, refreshToken, profile, done) {
         process.nextTick(async function () {
           try {
-            console.log('profile: ', profile);
-            /*const name = `${profile.name.givenName} ${profile.name.familyName}`;
+            // console.log('profile: ', profile);
 
-            const [user, created] = await Users.findOrCreate({
-              where: { profile_id: profile.id },
-              defaults: {
-                profile_id: profile.id,
-                token,
-                email: (profile.emails[0].value || '').toLowerCase(),
-                name,
-                profile_picture: profile.photos[0].value || '',
-                provider: 'Facebook',
-                created_at: Date.now(),
-                updated_at: Date.now(),
-              },
-            });
+            const user = await findOrCreateFacebookUser(profile.id, profile);
 
-            if (!created && user.dataValues) {
-              return done('', user.dataValues);
-            } else if (created && user.dataValues) {
-              return done('', user.dataValues);
-            }*/
+            if (user) {
+              return done('', user);
+            }
             return 0;
           } catch (err) {
             console.log('error: ', err);
