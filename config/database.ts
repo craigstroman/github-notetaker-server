@@ -156,3 +156,86 @@ export const findOrCreateFacebookUser = async (id: string, profile: iFacebookPro
     console.log('error: ', error);
   }
 };
+
+interface iGitHubProfile {
+  id: string;
+  username?: string | undefined;
+  displayName: string;
+  profileUrl?: string | undefined;
+  photos?: {
+    value: string;
+  }[];
+  emails?: {
+    value: string;
+  }[];
+  provider: string;
+  _raw: string;
+  _json: {
+    id: number;
+    login?: string;
+    avatar_url?: string;
+    gravatar_id?: string;
+    url?: string;
+    html_url?: string;
+    followers_url?: string;
+    following_url?: string; 
+    gists_url?: string;
+    starred_url?: string;
+    subscriptions_url?: string;
+    organizations_url?: string;
+    repos_url?: string;
+    events_url?: string;
+    received_events_url?: string;
+    type?: string;
+    site_admin?: boolean;
+    name?: string;
+    company?: string;
+    blog?: string;
+    location?: string;
+    email?: string;
+    hireable?: boolean;
+    bio?: string;
+    twitter_username?: string;
+    public_repos?: number;
+    public_gists?: number;
+    followers?: number;
+    following?: number;
+    created_at?: string;
+    updated_at?: string;
+  };
+}
+
+export const findOrCreateGitHubUser = async (id: string, profile: iGitHubProfile) => {
+  try{
+      const user = await User.createQueryBuilder('user')
+      .where('user.oauth_id = :value', {
+        value: id,
+      })
+      .getOne();
+
+      if (user) {
+        return user;
+      }else {
+        try {
+          const result = await getConnection()
+          .createQueryBuilder()
+          .insert()
+          .into(User)
+          .values({
+            name: profile.displayName || profile.username || '',
+            email: (profile.emails?.[0]?.value || '').toLowerCase() || '',
+            provider: 'Facebook OAuth',
+            oauth_id: id,
+            profile_picture: profile.photos?.[0]?.value || '',
+          })
+          .returning('*')
+          .execute();
+
+          return result.raw[0];
+        } catch (error) {
+          console.log('There was an error inserting into the database.');
+          console.log('error: ', error);
+        }
+      }
+  }
+};
