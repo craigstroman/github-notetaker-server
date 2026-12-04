@@ -84,9 +84,25 @@ router
 /**
  * GitHub auth routes.
  */
-// router.route('/auth/github').get(passport.authenticate('github', { scope: 'user:email' }));
+router.route('/auth/github').get(passport.authenticate('github', { scope: 'user:email' }));
 
-// router.route('/auth/github/callback').get(passport.authenticate('github'), githubLogin);
+router
+  .route('/auth/github/callback')
+  .get(passport.authenticate('github'), async (req: Request, res: Response) => {
+    const user = (await req.user) as User | undefined;
+
+    if (!user) {
+      console.log('User is undefined');
+      res.redirect('http://localhost:8080/login');
+      return;
+    }
+
+    if (user && req.session) {
+      req.session.userId = user?.id;
+
+      return res.redirect('http://localhost:8080/profile/');
+    }
+  });
 
 /**
  * GitHub user profile API
