@@ -18,8 +18,6 @@ export const facebook = function () {
       function (token, refreshToken, profile, done) {
         process.nextTick(async function () {
           try {
-            // console.log('profile: ', profile);
-
             const user = await findOrCreateFacebookUser(profile.id, profile);
 
             if (user) {
