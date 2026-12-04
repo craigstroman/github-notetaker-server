@@ -14,6 +14,4 @@ export const auth = (passport: PassportStatic) => {
   google();
 
   facebook();
-
-  console.log('Registered strategies:', Object.keys((passport as any)._strategies));
 };
