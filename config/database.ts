@@ -80,25 +80,23 @@ export const findOrCreateGoogleUser = async (id: string, profile: iGoogleProfile
 };
 
 interface iFacebookProfile {
-  profile: {
+  id: string;
+  username?: string | undefined;
+  displayName: string;
+  name?: {
+    familyName: string;
+    givenName: string;
+    middleName?: string | undefined;
+  };
+  gender?: string | undefined;
+  profileUrl?: string | undefined;
+  provider: string;
+  _raw: string;
+  _json: {
     id: string;
-    username: string | undefined;
-    displayName: string;
-    name: {
-      familyName: string;
-      givenName: string;
-      middleName: string | undefined;
-    };
-    gender: string | undefined;
-    profileUrl: string | undefined;
-    provider: string;
-    _raw: string;
-    _json: {
-      id: string;
-      first_name: string;
-      last_name: string;
-      name: string;
-    };
+    first_name?: string;
+    last_name?: string;
+    name?: string;
   };
 }
 
