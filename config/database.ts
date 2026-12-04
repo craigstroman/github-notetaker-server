@@ -83,6 +83,12 @@ interface iFacebookProfile {
   id: string;
   username?: string | undefined;
   displayName: string;
+  emails?: {
+    value: string;
+  }[];
+  photos?: {
+    value: string;
+  }[];
   name?: {
     familyName: string;
     givenName: string;
@@ -118,14 +124,14 @@ export const findOrCreateFacebookUser = async (id: string, profile: iFacebookPro
 
         if (profile.name?.givenName) {
           name = profile.name.givenName;
-        } else if (profile._json?.given_name) {
-          name = profile._json.given_name;
+        } else if (profile._json?.first_name) {
+          name = profile._json.first_name;
         }
 
         if (profile.name?.familyName) {
           name += ` ${profile.name.familyName}`;
-        } else if (profile._json?.family_name) {
-          name += ` ${profile._json.family_name}`;
+        } else if (profile._json?.last_name) {
+          name += ` ${profile._json.last_name}`;
         }
         const result = await getConnection()
           .createQueryBuilder()
@@ -133,10 +139,10 @@ export const findOrCreateFacebookUser = async (id: string, profile: iFacebookPro
           .into(User)
           .values({
             name,
-            email: (profile.emails[0].value || '').toLowerCase() || '',
+            email: (profile.emails?.[0]?.value || '').toLowerCase() || '',
             provider: 'Facebook OAuth',
             oauth_id: id,
-            profile_picture: '',
+            profile_picture: profile.photos?.[0]?.value || '',
           })
           .returning('*')
           .execute();
@@ -151,51 +157,4 @@ export const findOrCreateFacebookUser = async (id: string, profile: iFacebookPro
     console.log('There was an error finding the Facebook user in the database.');
     console.log('error: ', error);
   }
-  /*try {
-    const user = await User.createQueryBuilder('user')
-      .where('user.oauth_id = :value', {
-        value: id,
-      })
-      .getOne();
-
-    if (user) {
-      return user;
-    } else {
-      try {
-        let name: string = '';
-
-        if (profile.name?.givenName) {
-          name = profile.name.givenName;
-        } else if (profile._json?.given_name) {
-          name = profile._json.given_name;
-        }
-
-        if (profile.name?.familyName) {
-          name += ` ${profile.name.familyName}`;
-        } else if (profile._json?.family_name) {
-          name += ` ${profile._json.family_name}`;
-        }
-        const result = await getConnection()
-          .createQueryBuilder()
-          .insert()
-          .into(User)
-          .values({
-            name,
-            email: (profile.emails[0].value || '').toLowerCase() || '',
-            provider: 'Facebook OAuth',
-            oauth_id: profile.profile.id,
-          })
-          .returning('*')
-          .execute();
-
-        return result.raw[0];
-      } catch (error) {
-        console.log('There was an error inserting into the database.');
-        console.log('error: ', error);
-      }
-    }
-  } catch (error) {
-    console.log('There was an error inserting into the database.');
-    console.log('error: ', error);
-  }*/
 };
