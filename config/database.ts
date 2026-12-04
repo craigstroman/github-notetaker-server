@@ -107,8 +107,6 @@ interface iFacebookProfile {
 }
 
 export const findOrCreateFacebookUser = async (id: string, profile: iFacebookProfile) => {
-  console.log('findOrCreateFacebookUser: ');
-  console.log('profile: ', profile);
   try {
     const user = await User.createQueryBuilder('user')
       .where('user.oauth_id = :value', {
