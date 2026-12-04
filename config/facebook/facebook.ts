@@ -1,7 +1,7 @@
 import path from 'path';
 import dotenv from 'dotenv';
 import passport from 'passport';
-import { Strategy as FacebookStrategy, Profile } from 'passport-facebook';
+import { Strategy as FacebookStrategy } from 'passport-facebook';
 import { findOrCreateFacebookUser } from '../database';
 
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
