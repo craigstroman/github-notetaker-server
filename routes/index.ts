@@ -61,13 +61,25 @@ router
  * Facebook auth routes.
  */
 
-// router
-//   .route('/auth/facebook')
-//   .get(passport.authenticate('facebook', { scope: 'email' }), async (req: Request, res: Response) => {
+router.route('/auth/facebook').get(passport.authenticate('facebook', { scope: 'email' }));
 
-//   });
+router
+  .route('/auth/facebook/callback')
+  .get(passport.authenticate('facebook'), async (req: Request, res: Response) => {
+    const user = (await req.user) as User | undefined;
 
-// router.route('/auth/facebook/callback').get(passport.authenticate('facebook'), facebookLogin);
+    if (!user) {
+      console.log('User is undefined');
+      res.redirect('http://localhost:8080/login');
+      return;
+    }
+
+    if (user && req.session) {
+      req.session.userId = user?.id;
+
+      return res.redirect('http://localhost:8080/profile/');
+    }
+  });
 
 /**
  * GitHub auth routes.
