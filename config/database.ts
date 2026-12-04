@@ -224,7 +224,7 @@ export const findOrCreateGitHubUser = async (id: string, profile: iGitHubProfile
           .values({
             name: profile.displayName || profile.username || '',
             email: (profile.emails?.[0]?.value || '').toLowerCase() || '',
-            provider: 'Facebook OAuth',
+            provider: 'GitHub OAuth',
             oauth_id: id,
             profile_picture: profile.photos?.[0]?.value || '',
           })
