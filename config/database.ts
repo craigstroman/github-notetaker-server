@@ -62,7 +62,7 @@ export const findOrCreateGoogleUser = async (id: string, profile: iGoogleProfile
             email: profile.emails?.[0]?.value?.toLowerCase() || '',
             provider: 'Google OAuth',
             oauth_id: profile.id,
-            profile_picture: `${profile.photos}`,
+            profile_picture: `${profile.photos ? profile.photos[0]?.value || '' : ''}`,
           })
           .returning('*')
           .execute();
@@ -102,8 +102,9 @@ interface iFacebookProfile {
   };
 }
 
-export const findOrCreateFacebookUser = async (id: string, profile: any) => {
-  console.log('facebook profile: ', profile);
+export const findOrCreateFacebookUser = async (id: string, profile: iFacebookProfile) => {
+  console.log('findOrCreateFacebookUser: ');
+  console.log('profile: ', profile);
   try {
     const user = await User.createQueryBuilder('user')
       .where('user.oauth_id = :value', {
@@ -115,13 +116,73 @@ export const findOrCreateFacebookUser = async (id: string, profile: any) => {
       return user;
     } else {
       try {
-        const hashedPassword = await argon2.hash('testDome12!');
+        let name: string = '';
+
+        if (profile.name?.givenName) {
+          name = profile.name.givenName;
+        } else if (profile._json?.given_name) {
+          name = profile._json.given_name;
+        }
+
+        if (profile.name?.familyName) {
+          name += ` ${profile.name.familyName}`;
+        } else if (profile._json?.family_name) {
+          name += ` ${profile._json.family_name}`;
+        }
         const result = await getConnection()
           .createQueryBuilder()
           .insert()
           .into(User)
           .values({
-            name: `${profile.profile.name?.givenName} || ${profile._json.given_name}  ${profile.profile.name?.familyName} || ${profile._json.family_name}`,
+            name,
+            email: (profile.emails[0].value || '').toLowerCase() || '',
+            provider: 'Facebook OAuth',
+            oauth_id: id,
+            profile_picture: '',
+          })
+          .returning('*')
+          .execute();
+
+        return result.raw[0];
+      } catch (error) {
+        console.log('There was an error inserting into the database.');
+        console.log('error: ', error);
+      }
+    }
+  } catch (error) {
+    console.log('There was an error finding the Facebook user in the database.');
+    console.log('error: ', error);
+  }
+  /*try {
+    const user = await User.createQueryBuilder('user')
+      .where('user.oauth_id = :value', {
+        value: id,
+      })
+      .getOne();
+
+    if (user) {
+      return user;
+    } else {
+      try {
+        let name: string = '';
+
+        if (profile.name?.givenName) {
+          name = profile.name.givenName;
+        } else if (profile._json?.given_name) {
+          name = profile._json.given_name;
+        }
+
+        if (profile.name?.familyName) {
+          name += ` ${profile.name.familyName}`;
+        } else if (profile._json?.family_name) {
+          name += ` ${profile._json.family_name}`;
+        }
+        const result = await getConnection()
+          .createQueryBuilder()
+          .insert()
+          .into(User)
+          .values({
+            name,
             email: (profile.emails[0].value || '').toLowerCase() || '',
             provider: 'Facebook OAuth',
             oauth_id: profile.profile.id,
@@ -138,5 +199,5 @@ export const findOrCreateFacebookUser = async (id: string, profile: any) => {
   } catch (error) {
     console.log('There was an error inserting into the database.');
     console.log('error: ', error);
-  }
+  }*/
 };
