@@ -1,6 +1,7 @@
 import { PassportStatic } from 'passport';
 import { google } from './google/google';
 import { facebook } from './facebook/facebook';
+import { github } from './github/github';
 
 export const auth = (passport: PassportStatic) => {
   passport.serializeUser(function (Users: User, done) {
@@ -14,4 +15,6 @@ export const auth = (passport: PassportStatic) => {
   google();
 
   facebook();
+
+  github();
 };
