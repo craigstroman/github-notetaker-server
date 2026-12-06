@@ -11,7 +11,7 @@ export const logout = async (req: Request, res: Response, next: NextFunction) =>
         return next(error);
       }
 
-      res.clearCookie('connect.sid');
+      res.clearCookie('uid');
 
       return res.status(200).json({
         success: true,
