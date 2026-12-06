@@ -1,4 +1,4 @@
-import express, { Response, Request } from 'express';
+import express, { Response, Request, NextFunction } from 'express';
 import 'express-session';
 import passport from 'passport';
 import { isLoggedIn } from '../controllers/isLoggedIn/isLoggedIn';
@@ -24,7 +24,7 @@ router.route('/auth/google').get(passport.authenticate('google', { scope: ['prof
 
 router
   .route('/auth/google/callback')
-  .get(passport.authenticate('google'), async (req: Request, res: Response) => {
+  .get(passport.authenticate('google'), async (req: Request, res: Response, next: NextFunction) => {
     const user = (await req.user) as User | undefined;
 
     //console.log('user: ', user);
@@ -38,7 +38,13 @@ router
     if (user && req.session) {
       req.session.userId = user?.id;
 
-      return res.redirect('http://localhost:8080/profile/');
+      req.session.save((error) => {
+        if (error) {
+          return next(error);
+        }
+
+        return res.redirect('http://localhost:8080/profile/');
+      });
     }
   });
 
@@ -50,7 +56,7 @@ router.route('/auth/facebook').get(passport.authenticate('facebook', { scope: 'e
 
 router
   .route('/auth/facebook/callback')
-  .get(passport.authenticate('facebook'), async (req: Request, res: Response) => {
+  .get(passport.authenticate('facebook'), async (req: Request, res: Response, next: NextFunction) => {
     const user = (await req.user) as User | undefined;
 
     if (!user) {
@@ -62,7 +68,13 @@ router
     if (user && req.session) {
       req.session.userId = user?.id;
 
-      return res.redirect('http://localhost:8080/profile/');
+      req.session.save((error) => {
+        if (error) {
+          return next(error);
+        }
+
+        return res.redirect('http://localhost:8080/profile/');
+      });
     }
   });
 
@@ -73,7 +85,7 @@ router.route('/auth/github').get(passport.authenticate('github', { scope: 'user:
 
 router
   .route('/auth/github/callback')
-  .get(passport.authenticate('github'), async (req: Request, res: Response) => {
+  .get(passport.authenticate('github'), async (req: Request, res: Response, next: NextFunction) => {
     const user = (await req.user) as User | undefined;
 
     if (!user) {
@@ -85,7 +97,13 @@ router
     if (user && req.session) {
       req.session.userId = user?.id;
 
-      return res.redirect('http://localhost:8080/profile/');
+      req.session.save((error) => {
+        if (error) {
+          return next(error);
+        }
+
+        return res.redirect('http://localhost:8080/profile/');
+      });
     }
   });
 
