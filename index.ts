@@ -13,6 +13,9 @@ import { auth } from './config/auth';
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
+// TODO: Also implement other oauth login providers.
+// TODO: Look at making a page like the dashboard page that I have in the views folder for when a user logs in and that is there home page.
+
 const port = process.env.PORT;
 const nodeEnv = process.env.NODE_ENV;
 const secret = process.env.SESSION_SECRET || 'secret';
