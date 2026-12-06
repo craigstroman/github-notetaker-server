@@ -50,7 +50,7 @@ const main = async () => {
       origin:
         nodeEnv === 'production' ? ['https://github-notetaker.craigstroman.com'] : [`http://localhost:8080`],
       credentials: true,
-      methods: ['GET', 'POST', 'OPTIONS'],
+      methods: ['GET', 'POST', 'OPTIONS', 'PUT', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
@@ -69,12 +69,14 @@ const main = async () => {
       resave: false,
     }),
   );
+  auth(passport);
+
+  app.use(passport.initialize());
+  app.use(passport.session());
 
   app.use(routes);
 
   app.use('/static', express.static('public'));
-
-  auth(passport);
 
   app.set('views', path.join(__dirname, './views'));
   app.set('view engine', 'pug');
