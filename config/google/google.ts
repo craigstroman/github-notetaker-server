@@ -18,10 +18,6 @@ export const google = async () => {
         try {
           const user = await findOrCreateGoogleUser(profile.id, profile);
 
-          console.log('Database operation completed');
-
-          console.log('user: ', user);
-
           return cb(null, user);
         } catch (error) {
           console.log('There was an error creating the user.');
