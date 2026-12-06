@@ -69,6 +69,7 @@ const main = async () => {
       resave: false,
     }),
   );
+
   auth(passport);
 
   app.use(passport.initialize());
