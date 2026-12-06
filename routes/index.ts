@@ -2,10 +2,6 @@ import express, { Response, Request } from 'express';
 import 'express-session';
 import passport from 'passport';
 import { isLoggedIn } from '../controllers/isLoggedIn/isLoggedIn';
-import { dashboard, settings, updateUserInfo } from '../controllers/dashboard/dashboard';
-import { deleteNote, getNotes, saveNote, updateNote } from '../controllers/notes/notes';
-import { getProfile, getRepos } from '../controllers/github/github';
-import { loggedIn } from '../util/util';
 import { User } from '../entities/user';
 
 declare module 'express-session' {
@@ -15,20 +11,6 @@ declare module 'express-session' {
 }
 
 const router = express.Router();
-
-/*router.route('/').get(main);
-
-router.route('/login').get(login);
-
-router.route('/settings').get(settings);
-
-router.route('/update-user-info').post(updateUserInfo);
-
-router.route('/logout').get(logout);
-
-router.route('/dashboard').get(dashboard);
-
-router.route('/profile/:username').get(main);*/
 
 router.route('/api/is-logged-in').get(isLoggedIn);
 
@@ -103,31 +85,5 @@ router
       return res.redirect('http://localhost:8080/profile/');
     }
   });
-
-/**
- * GitHub user profile API
- */
-
-// router.route('/api/profile/:username').get(getProfile);
-
-// router.route('/api/repos/:username/:page_number?/:page_size?').get(getRepos);
-
-/**
- * Notes api
- */
-
-// router.route('/api/sessionStatus').get(loggedIn, sessionStatus);
-
-// // Notes for a particular repo
-// router.route('/api/notes/:repo').get(loggedIn, getNotes);
-
-// New note
-// router.route('/api/notes/:repo/:note').post(loggedIn, saveNote);
-
-// // Update note
-// router.route('/api/notes/:note_id/:note').put(loggedIn, updateNote);
-
-// // Delete a note
-// router.route('/api/notes/:repo/:note_id').delete(loggedIn, deleteNote);
 
 export default router;
