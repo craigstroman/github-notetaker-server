@@ -3,6 +3,7 @@ import 'express-session';
 import passport from 'passport';
 import { isLoggedIn } from '../controllers/isLoggedIn/isLoggedIn';
 import { User } from '../entities/user';
+import { logout } from '../controllers/logout/logout';
 
 declare module 'express-session' {
   interface SessionData {
@@ -13,6 +14,8 @@ declare module 'express-session' {
 const router = express.Router();
 
 router.route('/api/is-logged-in').get(isLoggedIn);
+
+router.route('/logout').post(logout);
 
 /**
  * Google auth routes.
