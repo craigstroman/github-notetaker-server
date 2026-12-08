@@ -5,6 +5,7 @@ import { isLoggedIn } from '../controllers/isLoggedIn/isLoggedIn';
 import { User } from '../entities/user';
 import { logout } from '../controllers/logout/logout';
 import { getUserProfile } from '../controllers/profile/profile';
+import { getNotes } from '../controllers/notes/notes';
 
 declare module 'express-session' {
   interface SessionData {
@@ -15,6 +16,7 @@ declare module 'express-session' {
 const router = express.Router();
 
 router.route('/api/profile').get(getUserProfile);
+router.route('/api/notes').get(getNotes);
 
 router.route('/api/is-logged-in').get(isLoggedIn);
 
