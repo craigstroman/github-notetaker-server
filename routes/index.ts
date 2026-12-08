@@ -4,6 +4,7 @@ import passport from 'passport';
 import { isLoggedIn } from '../controllers/isLoggedIn/isLoggedIn';
 import { User } from '../entities/user';
 import { logout } from '../controllers/logout/logout';
+import { getUserProfile } from '../controllers/profile/profile';
 
 declare module 'express-session' {
   interface SessionData {
@@ -12,6 +13,8 @@ declare module 'express-session' {
 }
 
 const router = express.Router();
+
+router.route('/api/profile').get(getUserProfile);
 
 router.route('/api/is-logged-in').get(isLoggedIn);
 
@@ -27,7 +30,7 @@ router
   .get(passport.authenticate('google'), async (req: Request, res: Response, next: NextFunction) => {
     const user = (await req.user) as User | undefined;
 
-    //console.log('user: ', user);
+    console.log('Google callback reached');
 
     if (!user) {
       console.log('User is undefined');
