@@ -6,6 +6,7 @@ import { User } from '../entities/user';
 import { logout } from '../controllers/logout/logout';
 import { getUserProfile } from '../controllers/profile/profile';
 import { getNotes } from '../controllers/notes/notes';
+import { getProfile, getRepos } from '../controllers/github/github';
 
 declare module 'express-session' {
   interface SessionData {
@@ -17,6 +18,9 @@ const router = express.Router();
 
 router.route('/api/profile').get(getUserProfile);
 router.route('/api/notes').get(getNotes);
+
+router.route('/api/github/profile/:username').get(getProfile);
+router.route('/api/github/repos/:username').get(getRepos);
 
 router.route('/api/is-logged-in').get(isLoggedIn);
 
