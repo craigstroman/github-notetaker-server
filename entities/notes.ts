@@ -27,6 +27,9 @@ export class Notes extends BaseEntity {
   @Column()
   repo!: string;
 
+  @Column()
+  creatorId!: number;
+
   @Column(() => String)
   @Column()
   text!: string;
