@@ -75,6 +75,9 @@ const main = async () => {
   app.use(passport.initialize());
   app.use(passport.session());
 
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
+
   app.use(routes);
 
   app.use('/static', express.static('public'));
