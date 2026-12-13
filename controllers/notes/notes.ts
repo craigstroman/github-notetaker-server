@@ -23,16 +23,20 @@ export const getNotes = async (req: Request, res: Response): Promise<void> => {
 };
 
 export const saveNote = async (req: Request, res: Response) => {
+  let result = null;
+  let noteResult = null;
+
   try {
-    const userId = parseInt(req.session?.id);
+    const userId = req.session?.userId;
     const { note, repo } = req.body;
+    console.log('note: ', note);
 
     if (!userId) {
       res.status(401).json({ message: 'Unauthorized' });
       return;
     }
 
-    const result = await getConnection()
+    result = await getConnection()
       .createQueryBuilder()
       .insert()
       .into(Notes)
@@ -43,14 +47,16 @@ export const saveNote = async (req: Request, res: Response) => {
       })
       .returning('*')
       .execute();
-
-    const noteResult = result.raw[0];
-
-    return res.status(200).send(noteResult);
   } catch (error) {
     console.log('There was an error saving the note.');
     console.log('error: ', error);
   }
+
+  if (result) {
+    noteResult = result.raw[0];
+  }
+
+  return res.status(200).json(noteResult);
 };
 
 export const deleteNote = async (req: Request, res: Response) => {};
