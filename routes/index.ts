@@ -17,14 +17,14 @@ declare module 'express-session' {
 const router = express.Router();
 
 router.route('/api/profile').get(getUserProfile);
+
 router.route('/api/notes').get(getNotes);
+router.route('/api/notes/saveNote').post(saveNote);
 
 router.route('/api/github/profile/:username').get(getProfile);
 router.route('/api/github/repos/:username').get(getRepos);
 
 router.route('/api/is-logged-in').get(isLoggedIn);
-
-router.route('/api/notes/:repo/:note').post(saveNote);
 
 router.route('/logout').post(logout);
 
