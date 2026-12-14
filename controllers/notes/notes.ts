@@ -4,7 +4,7 @@ import { Notes } from '../../entities/notes';
 
 export const getNotes = async (req: Request, res: Response): Promise<void> => {
   try {
-    const userId = parseInt(req.session?.id);
+    const userId = req.session?.userId;
 
     if (!userId) {
       res.status(401).json({ message: 'Unauthorized' });
@@ -12,7 +12,7 @@ export const getNotes = async (req: Request, res: Response): Promise<void> => {
     }
 
     const notes = await getRepository(Notes).find({
-      where: { creator: userId },
+      where: { creatorId: userId },
     });
 
     res.status(200).json(notes);
