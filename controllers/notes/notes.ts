@@ -22,6 +22,24 @@ export const getNotes = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
+export const getReposWithNotes = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId = req.session?.userId;
+
+    if (!userId) {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+
+    const notes = await getConnection().query(`select distinct repo from notes;`);
+
+    res.status(200).json(notes);
+  } catch (error) {
+    console.error('Error fetching notes:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
+
 export const saveNote = async (req: Request, res: Response) => {
   let result = null;
   let noteResult = null;
