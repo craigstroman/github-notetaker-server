@@ -110,6 +110,11 @@ export const deleteNote = async (req: Request, res: Response) => {
         message: 'Note not found',
       });
     }
+
+    return res.status(200).json({
+      message: 'Note successfully deleted',
+      id: noteId,
+    });
   } catch (error) {
     console.error('Error deleting note:', error);
 
