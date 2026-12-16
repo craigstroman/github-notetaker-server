@@ -22,7 +22,7 @@ router.route('/api/notes').get(getNotes);
 router.route('/api/repos/notes').get(getReposWithNotes);
 router.route('/api/notes/saveNote').post(saveNote);
 router.route('/api/notes/deleteNote/:id').delete(deleteNote);
-router.route('/api/notes/deleteNote/:id').patch(editNote);
+router.route('/api/notes/editNote/:id').patch(editNote);
 
 router.route('/api/github/profile/:username').get(getProfile);
 router.route('/api/github/repos/:username').get(getRepos);
