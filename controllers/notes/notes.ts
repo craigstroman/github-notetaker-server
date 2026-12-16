@@ -123,3 +123,54 @@ export const deleteNote = async (req: Request, res: Response) => {
     });
   }
 };
+
+export const editNote = async (req: Request, res: Response) => {
+  try {
+    const userId = req.session?.userId;
+    const noteId = Number(req.params.id);
+    const { note } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({
+        message: 'Unauthorized',
+      });
+    }
+
+    if (!Number.isSafeInteger(noteId) || noteId <= 0) {
+      return res.status(400).json({
+        message: 'Invalid note ID',
+      });
+    }
+
+    if (typeof note !== 'string' || !note.trim()) {
+      return res.status(400).json({
+        message: 'Note text is required',
+      });
+    }
+
+    const result = await getConnection()
+      .createQueryBuilder()
+      .update(Notes)
+      .set({
+        text: note.trim(),
+      })
+      .where('id = :id', { id: noteId })
+      .andWhere('creatorId = :userId', { userId })
+      .returning('*')
+      .execute();
+
+    if (!result.affected) {
+      return res.status(404).json({
+        message: 'Note not found',
+      });
+    }
+
+    return res.status(200).json(result.raw[0]);
+  } catch (error) {
+    console.error('Error editing note:', error);
+
+    return res.status(500).json({
+      message: 'Unable to edit note',
+    });
+  }
+};
