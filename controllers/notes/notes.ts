@@ -77,4 +77,44 @@ export const saveNote = async (req: Request, res: Response) => {
   return res.status(200).json(noteResult);
 };
 
-export const deleteNote = async (req: Request, res: Response) => {};
+export const deleteNote = async (req: Request, res: Response) => {
+  try {
+    const userId = req.session?.userId;
+    const noteId = Number(req.params.id);
+
+    if (!userId) {
+      return res.status(401).json({
+        message: 'Unauthorized',
+      });
+    }
+
+    if (!Number.isSafeInteger(noteId) || noteId <= 0) {
+      return res.status(400).json({
+        message: 'Invalid note ID',
+      });
+    }
+
+    const result = await getRepository(Notes).delete({
+      id: noteId,
+      creatorId: userId,
+    });
+
+    if (!result.affected) {
+      return res.status(404).json({
+        message: 'Note not found',
+      });
+    }
+
+    if (!result.affected) {
+      return res.status(404).json({
+        message: 'Note not found',
+      });
+    }
+  } catch (error) {
+    console.error('Error deleting note:', error);
+
+    return res.status(500).json({
+      message: 'Unable to delete note',
+    });
+  }
+};
