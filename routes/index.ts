@@ -5,7 +5,7 @@ import { isLoggedIn } from '../controllers/isLoggedIn/isLoggedIn';
 import { User } from '../entities/user';
 import { logout } from '../controllers/logout/logout';
 import { getUserProfile } from '../controllers/profile/profile';
-import { getNotes, getReposWithNotes, saveNote, deleteNote } from '../controllers/notes/notes';
+import { getNotes, getReposWithNotes, saveNote, deleteNote, editNote } from '../controllers/notes/notes';
 import { getProfile, getRepos } from '../controllers/github/github';
 
 declare module 'express-session' {
@@ -22,6 +22,7 @@ router.route('/api/notes').get(getNotes);
 router.route('/api/repos/notes').get(getReposWithNotes);
 router.route('/api/notes/saveNote').post(saveNote);
 router.route('/api/notes/deleteNote/:id').delete(deleteNote);
+router.route('/api/notes/deleteNote/:id').patch(editNote);
 
 router.route('/api/github/profile/:username').get(getProfile);
 router.route('/api/github/repos/:username').get(getRepos);
