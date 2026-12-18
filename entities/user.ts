@@ -25,7 +25,11 @@ export class User extends BaseEntity {
 
   @Column(() => String)
   @Column()
-  name!: string;
+  first_name!: string;
+
+  @Column(() => String)
+  @Column()
+  last_name!: string;
 
   @Column(() => String)
   @Column()
