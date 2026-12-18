@@ -14,25 +14,14 @@ export const findOrCreateGoogleUser = async (id: string, profile: iGoogleProfile
       return user;
     } else {
       try {
-        let name: string = '';
 
-        if (profile.name?.givenName) {
-          name = profile.name.givenName;
-        } else if (profile._json?.given_name) {
-          name = profile._json.given_name;
-        }
-
-        if (profile.name?.familyName) {
-          name += ` ${profile.name.familyName}`;
-        } else if (profile._json?.family_name) {
-          name += ` ${profile._json.family_name}`;
-        }
         const result = await getConnection()
           .createQueryBuilder()
           .insert()
           .into(User)
           .values({
-            name,
+            first_name: profile.name? profile.name.givenName || profile._json?.given_name :'',
+            last_name: profile.name? profile.name.familyName || profile._json.family_name : '',
             email: profile.emails?.[0]?.value?.toLowerCase() || '',
             provider: 'Google OAuth',
             oauth_id: profile.id,
@@ -65,25 +54,14 @@ export const findOrCreateFacebookUser = async (id: string, profile: iFacebookPro
       return user;
     } else {
       try {
-        let name: string = '';
 
-        if (profile.name?.givenName) {
-          name = profile.name.givenName;
-        } else if (profile._json?.first_name) {
-          name = profile._json.first_name;
-        }
-
-        if (profile.name?.familyName) {
-          name += ` ${profile.name.familyName}`;
-        } else if (profile._json?.last_name) {
-          name += ` ${profile._json.last_name}`;
-        }
         const result = await getConnection()
           .createQueryBuilder()
           .insert()
           .into(User)
           .values({
-            name,
+            first_name: profile.name? profile.name.givenName || profile._json?.first_name : '',
+            last_name: profile.name? profile.name.familyName || profile._json.last_name : '',
             email: (profile.emails?.[0]?.value || '').toLowerCase() || '',
             provider: 'Facebook OAuth',
             oauth_id: id,
@@ -154,6 +132,12 @@ interface iGitHubProfile {
 
 export const findOrCreateGitHubUser = async (id: string, profile: iGitHubProfile) => {
   try{
+    const name = profile.displayName || '';
+    const nameParts = name.trim().split(/\s+/);
+
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ');
+
       const user = await User.createQueryBuilder('user')
       .where('user.oauth_id = :value', {
         value: id,
@@ -169,11 +153,12 @@ export const findOrCreateGitHubUser = async (id: string, profile: iGitHubProfile
           .insert()
           .into(User)
           .values({
-            name: profile.displayName || profile.username || '',
+            first_name: firstName,
+            last_name: lastName,
             email: (profile.emails?.[0]?.value || '').toLowerCase() || '',
             provider: 'GitHub OAuth',
             oauth_id: id,
-            profile_picture: profile.photos?.[0]?.value || '',
+            profile_picture: ''// profile.photos?.[0]?.value || '',
           })
           .returning('*')
           .execute();
