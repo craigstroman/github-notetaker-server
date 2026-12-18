@@ -38,7 +38,8 @@ const main = async () => {
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     logging: true,
-    synchronize: true,
+    synchronize: false,
+    migrationsRun: false,
     migrations: [path.join(__dirname, './migrations/*')],
     entities: [User, Notes],
   });
