@@ -9,6 +9,7 @@ export class notes1795468774964 implements MigrationInterface {
         "createdAt" timestamp without time zone NOT NULL DEFAULT now(),
         "updatedAt" timestamp without time zone NOT NULL DEFAULT now(),
         notes character varying NOT NULL,
+        repo character varying NOT NULL,
         text character varying NOT NULL,
         "creatorId" integer NOT NULL,
 
