@@ -53,3 +53,27 @@ export const updateAccount = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Internal server error' });
   }
 };
+
+export const delete_account = async (req: Request, res: Response) => {
+  try {
+    const userId = req.session?.userId;
+
+    if (!userId) {
+      res.status(401).json({ message: 'Unauthorized' });
+      return;
+    }
+
+    const result = await getConnection().query(
+      `UPDATE "user"
+       SET is_deleted = true
+      WHERE id = $1
+      RETURNING *`,
+      [userId],
+    );
+
+    res.status(200).json(result[0]);
+  } catch (error) {
+    console.error('There was an error deleting your account:', error);
+    res.status(500).json({ message: 'Internal server error' });
+  }
+};
