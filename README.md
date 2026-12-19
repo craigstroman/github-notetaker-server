@@ -11,7 +11,7 @@ https://github-notetaker.craigstroman.com/
 - git clone https://github.com/craigstroman/github-notetaker-server.git.
 - cd github-notetaker-server.
 - Run `npm install` or `yarn install`.
-- Once the server is started, then go to http://localhost:3000.
+- Once the server is started, then go to http://localhost:42222.
 
 ## Available commands:
 
