@@ -6,7 +6,7 @@ import dotenv from 'dotenv';
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-export const getUserProfile = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+export const getUserProfile = async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.session?.userId;
 
@@ -16,7 +16,7 @@ export const getUserProfile = async (req: Request, res: Response, next: NextFunc
     }
 
     const user = await getRepository(User).findOne({
-      where: { id: userId },
+      where: { id: userId, is_deleted: false },
     });
 
     if (!user) {
