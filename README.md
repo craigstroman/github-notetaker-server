@@ -16,7 +16,7 @@ https://github-notetaker.craigstroman.com/
 ## Available commands:
 
 1. `npm run watch` or `yarn run watch` - Watches for changes to server code and builds JavaScript version.
-1. `npm run live:server` or `yarn run live:server` - Starts the development environment for the server and client.
+1. `npm run live:server` or `yarn run live:server` - Starts the development environment for the server.
 1. `npm run scss` or `yarn run scss` - Builds the CSS for the server views and watches for changes.
 1. `npm run prod:build` or `yarn run prod:build` - Builds the production client.
 1. `npm run prod:server` - `yarn run prod:server` Starts the server in production.
