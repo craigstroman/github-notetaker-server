@@ -14,6 +14,7 @@ export class users1795468761251 implements MigrationInterface {
         profile_picture character varying NOT NULL,
         provider character varying NOT NULL,
         oauth_id character varying NOT NULL,
+        is_deleted boolean false,
         CONSTRAINT "PK_cace4a159ff9f2512dd42373760" PRIMARY KEY (id)
       );
     `);
