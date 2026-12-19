@@ -51,7 +51,7 @@ const main = async () => {
       origin:
         nodeEnv === 'production' ? ['https://github-notetaker.craigstroman.com'] : [`http://localhost:8080`],
       credentials: true,
-      methods: ['GET', 'POST', 'OPTIONS', 'PUT', 'DELETE', 'OPTIONS'],
+      methods: ['GET', 'POST', 'OPTIONS', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
