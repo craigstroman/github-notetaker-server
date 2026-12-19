@@ -1,5 +1,5 @@
 import path from 'path';
-import { Request, Response, NextFunction } from 'express';
+import { Request, Response } from 'express';
 import { getRepository } from 'typeorm';
 import { User } from '../../entities/user';
 import dotenv from 'dotenv';
