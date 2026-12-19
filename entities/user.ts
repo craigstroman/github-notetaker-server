@@ -47,6 +47,10 @@ export class User extends BaseEntity {
   @Column()
   profile_picture!: string;
 
+  @Column(() => Boolean)
+  @Column()
+  is_deleted!: boolean;
+
   @OneToMany(() => Notes, (notes) => notes.creator)
   notes!: Notes[];
 }
