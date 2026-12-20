@@ -20,7 +20,7 @@ const router = express.Router();
 router.route('/api/profile').get(getUserProfile);
 router.route('/api/account').get(getAccount);
 router.route('/api/account/update').patch(updateAccount);
-router.route('/api/account/delete').patch(delete_account);
+router.route('/api/account/delete').get(delete_account);
 
 router.route('/api/notes').get(getNotes);
 router.route('/api/repos/notes').get(getReposWithNotes);
