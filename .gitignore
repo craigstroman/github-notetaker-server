@@ -11,7 +11,7 @@ github_notetaker.sql
 
 .env
 .env.dev
-.env.prod
+.env.production
 .DS_Store
 
 *.zip
