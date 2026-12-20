@@ -12,7 +12,10 @@ export const google = async () => {
       {
         clientID: process.env.GOOGLE_CLIENT_ID || '',
         clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-        callbackURL: 'http://localhost:42222/auth/google/callback',
+        callbackURL:
+          process.env.NODE_ENV === 'production'
+            ? 'https://github-notetaker.craigstroman.com/auth/google/callback'
+            : 'http://localhost:42222/auth/google/callback',
       },
       async function (accessToken, refreshToken, profile: Profile, cb) {
         try {
