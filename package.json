@@ -7,7 +7,7 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "watch": "tsc -w & copyfiles -f ./src/views/*.pug ./dist/views",
+    "watch": "tsc -w & copyfiles -f ./views/*.pug ./dist/views",
     "live:server": "NODE_ENV=development nodemon dist/index.js",
     "start": "NODE_ENV=production node ./dist/index.js"
   },
