@@ -50,11 +50,22 @@ router
   .get(passport.authenticate('google'), async (req: Request, res: Response, next: NextFunction) => {
     const user = (await req.user) as User | undefined;
 
-    console.log('Google callback reached');
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Google callback reached');
+      console.log('User exists:', !!user);
+      console.log('User ID:', user?.id);
+      console.log('Session exists:', !!req.session);
+      console.log('Request secure:', req.secure);
+      console.log('Request protocol:', req.protocol);
+      console.log('NODE_ENV:', process.env.NODE_ENV);
+    }
 
     if (!user) {
-      console.log('User is undefined');
-      res.redirect('http://localhost:8080/login');
+      res.redirect(
+        process.env.NODE_ENV === 'production'
+          ? 'https://github-notetaker.craigstroman.com/login'
+          : 'http://localhost:8080/login',
+      );
       return;
     }
 
@@ -62,11 +73,18 @@ router
       req.session.userId = user?.id;
 
       req.session.save((error) => {
+        console.log('inside request.session.save: ');
         if (error) {
+          console.log('error: ', error);
           return next(error);
         }
+        console.log('node environment: ', process.env.NODE_ENV);
 
-        return res.redirect('http://localhost:8080/profile/');
+        return res.redirect(
+          process.env.NODE_ENV === 'production'
+            ? 'https://github-notetaker.craigstroman.com/profile'
+            : 'http://localhost:8080/profile/',
+        );
       });
     }
   });
@@ -83,8 +101,11 @@ router
     const user = (await req.user) as User | undefined;
 
     if (!user) {
-      console.log('User is undefined');
-      res.redirect('http://localhost:8080/login');
+      res.redirect(
+        process.env.NODE_ENV === 'production'
+          ? 'https://github-notetaker.craigstroman.com/login'
+          : 'http://localhost:8080/login',
+      );
       return;
     }
 
@@ -96,7 +117,11 @@ router
           return next(error);
         }
 
-        return res.redirect('http://localhost:8080/profile/');
+        return res.redirect(
+          process.env.NODE_ENV === 'production'
+            ? 'https://github-notetaker.craigstroman.com/profile'
+            : 'http://localhost:8080/profile/',
+        );
       });
     }
   });
@@ -112,8 +137,11 @@ router
     const user = (await req.user) as User | undefined;
 
     if (!user) {
-      console.log('User is undefined');
-      res.redirect('http://localhost:8080/login');
+      res.redirect(
+        process.env.NODE_ENV === 'production'
+          ? 'https://github-notetaker.craigstroman.com/login'
+          : 'http://localhost:8080/login',
+      );
       return;
     }
 
@@ -125,7 +153,11 @@ router
           return next(error);
         }
 
-        return res.redirect('http://localhost:8080/profile/');
+        return res.redirect(
+          process.env.NODE_ENV === 'production'
+            ? 'https://github-notetaker.craigstroman.com/'
+            : 'http://localhost:8080/profile/',
+        );
       });
     }
   });
