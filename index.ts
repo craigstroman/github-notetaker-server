@@ -31,6 +31,7 @@ const main = async () => {
 
   const conn = await createConnection({
     type: 'postgres',
+    port: Number(process.env.DB_PORT || 5432),
     database: process.env.DB_NAME,
     username: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
@@ -41,18 +42,48 @@ const main = async () => {
     entities: [User, Notes],
   });
 
+  const databaseInfo = await conn.query(`
+  SELECT
+    current_database() AS database,
+    current_user AS username,
+    current_schema() AS schema,
+    inet_server_addr() AS host,
+    inet_server_port() AS port
+`);
+
+  if (process.env.NODE_ENV === 'development') {
+    console.log('Database connected:', conn.isConnected);
+    console.log('Database information:', databaseInfo[0]);
+  }
   await conn.runMigrations();
+
+  const allowedOrigin =
+    nodeEnv === 'production' ? 'https://github-notetaker.craigstroman.com' : 'http://localhost:8080';
 
   app.use(
     cors({
-      origin:
-        nodeEnv === 'production' ? ['https://github-notetaker.craigstroman.com'] : [`http://localhost:8080`],
+      origin: allowedOrigin,
       credentials: true,
-      methods: ['GET', 'POST', 'OPTIONS', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
 
+  if (process.env.NODE_ENV === 'development') {
+    app.use((req, res, next) => {
+      console.log('Request URL:', req.originalUrl);
+      console.log('Request Origin:', req.headers.origin);
+      console.log('Allowed Origin:', allowedOrigin);
+
+      console.log('CORS Response Header:', res.getHeader('Access-Control-Allow-Origin'));
+
+      res.on('finish', () => {
+        console.log('Final CORS Response Header:', res.getHeader('Access-Control-Allow-Origin'));
+      });
+
+      next();
+    });
+  }
   app.use(
     session({
       name: 'uid',
@@ -60,7 +91,7 @@ const main = async () => {
         maxAge: 1000 * 60 * 60 * 24 * 365 * 10,
         httpOnly: true,
         sameSite: 'lax',
-        secure: false,
+        secure: process.env.COOKIE_SECURE === 'true',
       },
       saveUninitialized: true,
       secret: secret,
