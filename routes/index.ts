@@ -21,6 +21,7 @@ const router = express.Router();
 router.route('/').get(indexPage);
 router.route('/login').get(indexPage);
 router.route('/profile').get(indexPage);
+router.route('/profile/:username').get(indexPage);
 
 router.route('/api/profile').get(getUserProfile);
 router.route('/api/account').get(getAccount);
@@ -155,7 +156,7 @@ router
 
         return res.redirect(
           process.env.NODE_ENV === 'production'
-            ? 'https://github-notetaker.craigstroman.com/'
+            ? 'https://github-notetaker.craigstroman.com/profile'
             : 'http://localhost:8080/profile/',
         );
       });
