@@ -42,12 +42,10 @@ export const getReposWithNotes = async (req: Request, res: Response): Promise<vo
 
 export const saveNote = async (req: Request, res: Response) => {
   let result = null;
-  let noteResult = null;
 
   try {
     const userId = req.session?.userId;
     const { note, repo } = req.body;
-    console.log('note: ', note);
 
     if (!userId) {
       res.status(401).json({ message: 'Unauthorized' });
@@ -65,16 +63,12 @@ export const saveNote = async (req: Request, res: Response) => {
       })
       .returning('*')
       .execute();
+
+    return res.status(200).json(result.raw[0]);
   } catch (error) {
-    console.log('There was an error saving the note.');
-    console.log('error: ', error);
+    console.error('Error saving note:', error);
+    return res.status(500).json({ message: 'Unable to save note' });
   }
-
-  if (result) {
-    noteResult = result.raw[0];
-  }
-
-  return res.status(200).json(noteResult);
 };
 
 export const deleteNote = async (req: Request, res: Response) => {
@@ -128,7 +122,7 @@ export const editNote = async (req: Request, res: Response) => {
   try {
     const userId = req.session?.userId;
     const noteId = Number(req.params.id);
-    const { note } = req.body;
+    const { text } = req.body;
 
     if (!userId) {
       return res.status(401).json({
@@ -142,35 +136,23 @@ export const editNote = async (req: Request, res: Response) => {
       });
     }
 
-    if (typeof note !== 'string' || !note.trim()) {
+    if (typeof text !== 'string' || !text.trim()) {
       return res.status(400).json({
         message: 'Note text is required',
       });
     }
 
-    const result = await getConnection()
-      .createQueryBuilder()
-      .update(Notes)
-      .set({
-        text: note.trim(),
-      })
-      .where('id = :id', { id: noteId })
-      .andWhere('creatorId = :userId', { userId })
-      .returning('*')
-      .execute();
+    const result = await getConnection().query(
+      `update notes set text = $1 where id = $2 and "creatorId" = $3  RETURNING *`,
+      [text.trim(), noteId, userId],
+    );
 
-    if (!result.affected) {
-      return res.status(404).json({
-        message: 'Note not found',
-      });
-    }
-
-    return res.status(200).json(result.raw[0]);
+    return res.status(200).json(result);
   } catch (error) {
-    console.error('Error editing note:', error);
+    console.error('Error updating note:', error);
 
     return res.status(500).json({
-      message: 'Unable to edit note',
+      message: 'Unable to update note',
     });
   }
 };
